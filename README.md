@@ -1,106 +1,83 @@
-Este repositorio es la base para el Trabajo Práctico de la materia **Desarrollo de Software (DDS)** de la carrera **Ingeniería en Sistemas de Información** de la **UTN FRBA**. Se trata de un **monorepo** que integra una aplicación frontend con Create React App y un backend con Express, facilitando el desarrollo y la gestión de ambos proyectos en un único entorno.
+# Código a Voluntad — Trabajo Práctico Integrador (DDSO 2C 2026)
 
-## 📦 Estructura del Proyecto
+Plataforma web de código libre desarrollada para la cátedra de **Desarrollo de Software (UTN FRBA)**. Su objetivo es conectar **colectivos** (fundaciones, ONGs, asambleas y asociaciones barriales) que necesitan desarrollar software profesional sin fines de lucro, con **personas colaboradoras** dispuestas a aportar sus conocimientos y tiempo.
 
-El monorepo está organizado de la siguiente manera:
+> **Estado del proyecto:** Completo y aprobado (Entregas 1, 2 y 3 + Requerimientos adicionales).
 
-```
-.
+## Arquitectura y Tecnologías
+
+El sistema sigue una arquitectura **cliente-servidor web (cliente pesado)** dividida en capas, pensada para un despliegue simple y de bajo costo (con soporte para contenedores Docker).
+
+* **Backend:**
+  * Node.js & Express (API REST / JSON)
+  * MongoDB (base de datos NoSQL documental)
+  * Jest (testing unitario de dominio/servicios e integración de controladores)
+  * Swagger (documentación de la API REST)
+* **Frontend:**
+  * React
+  * Axios (cliente HTTP)
+  * Tests de integración en el frontend
+* **Infraestructura y control de versiones:**
+  * Git & GitHub (flujo colaborativo basado en Git Flow)
+  * Docker (contenedores para backend y MongoDB)
+
+## Funcionalidades Implementadas
+
+El desarrollo se llevó a cabo en tres entregas iterativas:
+
+### 1. Gestión del Dominio y API REST Base
+
+* Arquitectura en capas con entidades de dominio: **Colectivos**, **Proyectos**, **Habilidades**, **Personas Colaboradoras**, **Perfiles**, **Postulaciones**, **Colaboraciones** y **Logros**.
+* Endpoint de **Health Check** y documentación con **Swagger**.
+* Cierre manual de proyectos (impidiendo nuevas postulaciones o colaboraciones).
+
+### 2. Persistencia, Perfiles y Notificaciones
+
+* Persistencia completa en **MongoDB** y scripts semilla (*seeds*) para carga inicial.
+* **Perfiles por proyecto:** definición de habilidades requeridas y opcionales, tipo de compromiso (horas totales/semanales/mensuales) y modalidad de colaboración.
+* **Contribuciones anónimas** y gestión interna de **medios de contacto** (email, WhatsApp, SMS).
+* **Búsquedas cruzadas:** colectivos buscando colaboradoras compatibles y colaboradoras buscando proyectos afines.
+* **Notificaciones internas** con replicación por medios externos.
+* **Trazabilidad de proyectos:** carga de porcentaje de avance, logros/hitos y enlaces al sistema en producción y repositorio público.
+
+### 3. Autenticación, Postulaciones e Interfaz de Usuario (UI)
+
+* **Login y autenticación** para rutas privadas con control de acceso (por ejemplo, protección de datos de contacto).
+* **Flujo de postulaciones:** postulación a un perfil específico con búsqueda abierta, revisión manual (aceptar/rechazar) y límite opcional de vacantes.
+* **Desanotación:** posibilidad de dar de baja colaboraciones tanto desde el colectivo como desde la persona colaboradora.
+* **Interfaz reactiva completa:**
+  * Registro y edición de organizaciones y personas colaboradoras.
+  * CRUD de proyectos y vista de detalle con estado de avance, perfiles y enlaces.
+  * Buscadores, mensajería interna y gestión de postulaciones.
+  * Diseño responsivo, accesible (etiquetas ARIA, contrastes) y con feedback visual (loaders, estados de error y confirmación).
+
+## Mi Participación en el Proyecto
+
+Durante el desarrollo del Trabajo Práctico participé de forma transversal tanto en el **Backend** como en el **Frontend**, colaborando en la implementación de distintas funcionalidades a lo largo de las entregas, corrección de errores e integración entre capas.
+
+Entre los **requerimientos adicionales** que desarrollé específicamente se destacan:
+
+* **Publicación en LinkedIn:** Integración que permite a los colectivos vincular su cuenta y publicar automáticamente los logros y hitos de sus proyectos en LinkedIn (tanto al momento de crear el logro como de forma posterior desde el detalle del proyecto, con manejo de estados de conexión, vencimiento y feedback visual en la UI).
+* **Webhooks para integraciones externas (Discord, Slack, etc.):** Implementación del sistema de eventos y despacho de webhooks que permite a los colectivos registrar una URL para recibir notificaciones automáticas ante eventos clave del sistema:
+  * Nueva postulación (`POSTULACION_CREADA`)
+  * Colaboración aceptada (`COLABORACION_ACEPTADA`)
+  * Proyecto cerrado (`PROYECTO_CERRADO`)
+
+## Estructura General del Repositorio
+
+```text
+/
 ├── packages/
-│   ├── backend/        # Servidor Express.js
-│   └── frontend/       # Aplicación React (Create React App)
-├── package.json        # Configuración del monorepo (root)
-├── README.md           # Este archivo
-└── .env.example        # Ejemplo de configuración de variables de entorno
-```
-
-## ⚙️ Paquetes
-
-Este monorepo utiliza **`npm workspaces`** para gestionar los diferentes paquetes.
-
-### Backend (`packages/backend`)
-
-El backend está construido con Express.js y utiliza las siguientes dependencias:
-
-- **`express`**: El framework web para Node.js, utilizado para construir la API.
-- **`cors`**: Middleware para Express que habilita Cross-Origin Resource Sharing (CORS), necesario para permitir que el frontend acceda al backend desde un origen diferente.
-- **`dotenv`**: Carga variables de entorno desde un archivo `.env` en `process.env`. Es crucial para configurar el puerto del servidor y los orígenes permitidos.
-
-La idea es dar lo mínimo para levantar el servidor, y que durante el desarrollo del TP se vayan agregando las dependencias necesarias.
-
-### Frontend (`packages/frontend`)
-
-El frontend es una aplicación de React generada con Create React App.
-
-## 🚀 Inicio Rápido
-
-Seguí estos pasos para poner en marcha el proyecto:
-
-### 1\. Instalación de Dependencias
-
-Desde la raíz del monorepo, ejecutá:
-
-```bash
-npm install
-```
-
-Esto instalará todas las dependencias para la raíz y para los paquetes `frontend` y `backend`.
-
-### 2\. Configuración de Variables de Entorno
-
-Crea un archivo `.env` en el directorio `packages/backend`. Puedes usar el archivo `.env.example` como plantilla.
-
-```
-# packages/backend/.env
-ALLOWED_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
-SERVER_PORT=3001
-```
-
-- **`ALLOWED_ORIGINS`**: Define los orígenes permitidos para las solicitudes CORS. Asegurate de incluir la URL donde se ejecuta tu frontend (por defecto, `http://localhost:3000` para Create React App). Cuando se haga el despliegue en nube acá se deberá incluir la URL donde se desplegó el frontend.
-- **`SERVER_PORT`**: El puerto en el que se ejecutará el servidor backend (ej. `8000`).
-
-La gestión de proyectos destacados requiere el rol `ADMINISTRADOR`. Este rol no se puede asignar mediante las rutas públicas de registro; debe habilitarlo el equipo operador directamente en el usuario correspondiente de MongoDB.
-
-### 3\. Ejecución de la Aplicación
-
-Podés iniciar el frontend y el backend por separado o ambos a la vez:
-
-#### Ejecutar el Backend
-
-```bash
-npm run start:backend
-```
-
-Para el desarrollo con reinicio automático:
-
-```bash
-npm run dev:backend
-```
-
-#### Ejecutar el Frontend
-
-```bash
-npm run start:frontend
-```
-
-#### Ejecutar Ambos (Desarrollo)
-
-Para iniciar el backend en modo `dev` y el frontend simultáneamente, usá:
-
-```bash
-npm run start:dev
-```
-
-### Ejecutar el stack completo con Docker
-
-Para levantar MongoDB, cargar la seed, iniciar la API y servir el frontend juntos:
-
-```bash
-cp .env.example .env
-# Editar .env con los datos del tenant de Logto
-docker compose up -d --build
-```
-
-Abrí `http://localhost:3000` para desarrollo local. En la VM, Caddy sirve el frontend mediante HTTPS en el dominio
-configurado. La API queda disponible solo en la máquina local, en `http://localhost:3001`; la seed se carga una sola vez
-por versión en el volumen de Mongo. La configuración de Compose para VM está en [DESPLIEGUE.md](./DESPLIEGUE.md).
+│   ├── backend/
+│   │   ├── domain/         # Entidades y reglas de negocio
+│   │   ├── repositories/   # Acceso a datos (MongoDB)
+│   │   ├── services/       # Lógica de negocio y despachador de webhooks
+│   │   ├── routes/         # Endpoints HTTP/REST
+│   │   └── tests/          # Tests unitarios y de integración (Jest)
+│   └── frontend/
+│       └── src/
+│           ├── components/ # Componentes reutilizables
+│           ├── features/   # Pantallas y módulos (proyectos, perfiles, etc.)
+│           ├── hooks/      # Hooks personalizados (auth, LinkedIn, etc.)
+│           └── service/    # Clientes HTTP (Axios)
+└── README.md
